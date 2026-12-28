@@ -14,7 +14,10 @@ def hash_password(password: str) -> str:
 
 
 def verify_password(password: str, password_hash: str) -> bool:
-    encoded = password.encode("utf-8")
+    try:
+        encoded = password.encode("utf-8")
+    except UnicodeEncodeError:
+        return False
     if len(encoded) > 72:
         return False
     return bcrypt.checkpw(encoded, password_hash.encode("ascii"))

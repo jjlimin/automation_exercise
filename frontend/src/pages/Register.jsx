@@ -12,7 +12,7 @@ export default function Register() {
       <h1>Register</h1>
       <CredentialsForm
         submitLabel="Register"
-        passwordProps={{ autoComplete: 'new-password', minLength: 8, maxLength: 72 }}
+        passwordProps={{ autoComplete: 'new-password', minLength: 8 }}
         onSubmit={async (email, password) => {
           await api.register(email, password)
           navigate('/login', { state: { registered: true } })

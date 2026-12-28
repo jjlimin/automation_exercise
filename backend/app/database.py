@@ -1,4 +1,4 @@
-from sqlalchemy import create_engine, event
+from sqlalchemy import NullPool, create_engine, event, make_url
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 
 from app.config import DATABASE_URL
@@ -8,12 +8,19 @@ class Base(DeclarativeBase):
     pass
 
 
-is_sqlite = DATABASE_URL.startswith("sqlite")
-engine = create_engine(
-    DATABASE_URL,
-    connect_args={"check_same_thread": False} if is_sqlite else {},
-)
-SessionLocal = sessionmaker(bind=engine)
+url = make_url(DATABASE_URL)
+is_sqlite = url.get_backend_name() == "sqlite"
+options = {}
+if is_sqlite:
+    options["connect_args"] = {"check_same_thread": False}
+    if url.database and url.database != ":memory:":
+        # Opening a SQLite file is cheap. A limited pool would let many parallel
+        # requests block every worker thread while waiting for a connection.
+        options["poolclass"] = NullPool
+
+engine = create_engine(url, **options)
+# Keep saved values readable after commit, even if the row is deleted meanwhile.
+SessionLocal = sessionmaker(bind=engine, expire_on_commit=False)
 
 
 def _lower(value):
