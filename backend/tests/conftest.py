@@ -17,4 +17,9 @@ def client():
     return TestClient(app)
 
 
-
+@pytest.fixture
+def registered_user(client):
+    user = {"email": "test@example.com", "password": "testpassword"}
+    response = client.post("/auth/register", json=user)
+    assert response.status_code == 201
+    return user
