@@ -1,7 +1,7 @@
 from itertools import product
 
 import pytest
-from pydantic.v1.typing import get_args
+from typing import get_args
 
 from app.rules import can_move, TaskStatus
 
