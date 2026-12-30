@@ -23,3 +23,10 @@ def registered_user(client):
     response = client.post("/auth/register", json=user)
     assert response.status_code == 201
     return user
+
+@pytest.fixture
+def logged_in_client(client, registered_user):
+    response = client.post("/auth/login", json=registered_user)
+    token = response.json()["access_token"]
+    client.headers["Authorization"] = f"Bearer {token}"
+    return client
