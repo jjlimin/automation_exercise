@@ -30,3 +30,12 @@ def logged_in_client(client, registered_user):
     token = response.json()["access_token"]
     client.headers["Authorization"] = f"Bearer {token}"
     return client
+
+@pytest.fixture
+def login_as(client):
+    def _login_as(email):
+        user = {"email": email, "password": "testpassword"}
+        client.post("/auth/register", json=user)
+        token = client.post("/auth/login", json=user).json()["access_token"]
+        return TestClient(app, headers={"Authorization": f"Bearer {token}"})
+    return _login_as
