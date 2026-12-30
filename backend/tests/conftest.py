@@ -39,3 +39,19 @@ def login_as(client):
         token = client.post("/auth/login", json=user).json()["access_token"]
         return TestClient(app, headers={"Authorization": f"Bearer {token}"})
     return _login_as
+
+@pytest.fixture
+def create_project():
+    def _create_project(client, name="Test Project"):
+        response = client.post("/projects", json={"name": name})
+        assert response.status_code == 201
+        return response.json()["id"]
+    return _create_project
+
+@pytest.fixture
+def create_task():
+    def _create_task(client, project_id, title="Test Task"):
+        response = client.post(f"/projects/{project_id}/tasks", json={"title": title})
+        assert response.status_code == 201
+        return response.json()
+    return _create_task
